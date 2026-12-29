@@ -1,0 +1,15 @@
+{% load static %}
+<aside class="app-sidebar">
+  <a class="brand" href="{% url 'user_dashboard' %}">
+    <span class="brand-mark">GH</span>
+    <span><strong>GUEST HOUSE</strong><small>Employee Portal</small></span>
+  </a>
+  <div class="sidebar-label">MY WORKSPACE</div>
+  <nav class="sidebar-nav">
+    <a class="{% if request.resolver_match.url_name == 'user_dashboard' %}active{% endif %}" href="{% url 'user_dashboard' %}"><span>▦</span> Dashboard</a>
+    <a class="{% if request.resolver_match.url_name == 'my_cleaning_tasks' %}active{% endif %}" href="{% url 'my_cleaning_tasks' %}"><span>✓</span> My Cleaning Tasks</a>
+    <a class="{% if request.resolver_match.url_name == 'raise_issue' %}active{% endif %}" href="{% url 'raise_issue' %}"><span>＋</span> Raise an Issue</a>
+    <a class="{% if request.resolver_match.url_name == 'issue_history' %}active{% endif %}" href="{% url 'issue_history' %}"><span>▤</span> Issue History</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="{% url 'logout' %}"><span>↪</span> Sign out</a></div>
+</aside>

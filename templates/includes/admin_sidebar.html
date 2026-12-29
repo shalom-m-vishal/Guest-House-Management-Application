@@ -1,0 +1,18 @@
+{% load static %}
+<aside class="app-sidebar">
+  <a class="brand" href="{% url 'admin_dashboard' %}">
+    <span class="brand-mark">GH</span>
+    <span><strong>GUEST HOUSE</strong><small>Management Console</small></span>
+  </a>
+  <div class="sidebar-label">WORKSPACE</div>
+  <nav class="sidebar-nav">
+    <a class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" href="{% url 'admin_dashboard' %}"><span>▦</span> Dashboard</a>
+    <a class="{% if request.resolver_match.url_name == 'employee_list' or request.resolver_match.url_name == 'employee_add' or request.resolver_match.url_name == 'employee_edit' %}active{% endif %}" href="{% url 'employee_list' %}"><span>♙</span> User Management</a>
+    <a class="{% if 'guesthouse' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'guesthouse_list' %}"><span>⌂</span> Guest Houses</a>
+    <a class="{% if 'bed_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'bed_list' %}"><span>▤</span> Bed Management</a>
+    <a class="{% if 'washing_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'washing_machine_list' %}"><span>◉</span> Washing Machines</a>
+    <a class="{% if 'cleaning_' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'cleaning_schedule_list' %}"><span>✓</span> Kitchen Cleaning</a>
+    <a class="{% if 'issue' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'admin_issue_list' %}"><span>▣</span> Issues & Complaints</a>
+  </nav>
+  <div class="sidebar-bottom"><a href="{% url 'logout' %}"><span>↪</span> Sign out</a></div>
+</aside>

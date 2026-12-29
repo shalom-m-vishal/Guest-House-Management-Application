@@ -1,0 +1,63 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Bed | Guest House</title>
+    <link rel="stylesheet" href="{% static 'css/bed.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=1">
+</head>
+<body class="app-page">
+
+{% include 'includes/admin_sidebar.html' %}
+<div class="main">
+    <div class="form-container">
+
+        <h1>{{ title }}</h1>
+        <p>Add a new bed to a guest house.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="error">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            {% if form.non_field_errors %}
+                <div class="error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="add-btn">Save Bed</button>
+                <a href="{% url 'bed_list' %}" class="cancel-btn">Cancel</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

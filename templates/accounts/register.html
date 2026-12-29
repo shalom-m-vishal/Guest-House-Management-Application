@@ -1,0 +1,87 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Registration | Guest House</title>
+
+    <link rel="stylesheet" href="{% static 'css/register.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=2">
+</head>
+
+<body class="app-page" style="width: 100%; min-height: 100vh; margin: 0;">
+
+    <div class="register-container"
+         style="width: 100%; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 30px 15px; margin: 0 auto;">
+
+        <div class="register-card"
+             style="width: 100%; max-width: 520px; margin: 0 auto;">
+
+            <h1>Guest House</h1>
+
+            <h2>Employee Registration</h2>
+
+            <p class="subtitle">
+                Create your employee account
+            </p>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {% for field in form %}
+
+                    <div class="form-group">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="error">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+                {% if form.non_field_errors %}
+                    <div class="error">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit">
+                    Register
+                </button>
+
+            </form>
+
+            <p class="login-link">
+                Already have an account?
+                <a href="{% url 'login' %}">Login here</a>
+            </p>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,951 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Employee Dashboard</title>
+
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}?v=2">
+
+    <style>
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .notification-wrapper {
+            position: relative;
+            z-index: 1001;
+        }
+
+        .notification-bell {
+            position: relative;
+            width: 44px;
+            height: 44px;
+            border: none;
+            border-radius: 50%;
+            background: #ffffff;
+            color: #263445;
+            font-size: 23px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+            transition: 0.2s;
+        }
+
+        .notification-bell:hover {
+            background: #eef2ff;
+            transform: translateY(-2px);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            border-radius: 20px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .notification-dropdown {
+            display: none;
+            position: absolute;
+            top: 55px;
+            right: 0;
+            width: 350px;
+            max-width: calc(100vw - 30px);
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+            z-index: 1002;
+            overflow: hidden;
+        }
+
+        .notification-dropdown.show {
+            display: block;
+        }
+
+        .notification-dropdown-header {
+            padding: 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .notification-dropdown-header h3 {
+            margin: 0;
+            font-size: 16px;
+            color: #1e293b;
+        }
+
+        .notification-dropdown-header p {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .notification-list {
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .bell-notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            text-decoration: none;
+            color: #334155;
+            border-bottom: 1px solid #f1f5f9;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .bell-notification-item:hover {
+            background: #f8fafc;
+        }
+
+        .bell-notification-icon {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        .bell-cleaning-icon,
+        .cleaning-icon {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .bell-issue-icon,
+        .issue-icon {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .bell-notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bell-notification-content strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .bell-notification-content small {
+            display: block;
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 5px;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-no-data {
+            padding: 22px 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .notification-dropdown-footer {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            color: #2563eb;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            background: #f8fafc;
+        }
+
+        .notification-dropdown-footer:hover {
+            background: #eff6ff;
+        }
+
+        .dashboard-notifications {
+            margin: 25px 0;
+        }
+
+        .notification-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .notification-live {
+            background: #dcfce7;
+            color: #15803d;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .notification-panel {
+            background: #ffffff;
+            padding: 18px;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .notification-panel h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f5f9;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+
+        .notification-icon {
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        .notification-copy {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-copy strong,
+        .notification-copy small {
+            display: block;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-copy small {
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .notification-status {
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-done {
+            color: #15803d;
+        }
+
+        .status-pending {
+            color: #d97706;
+        }
+
+        .notification-empty {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .read-label {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        @media (max-width: 700px) {
+            .topbar-right {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .notification-dropdown {
+                right: -55px;
+            }
+        }
+    </style>
+</head>
+
+<body class="app-page">
+
+{% include 'includes/employee_sidebar.html' %}
+
+<div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+
+        <div>
+            <h2>Employee Dashboard</h2>
+            <p>Guest House Management System</p>
+        </div>
+
+        <div class="topbar-right">
+
+            <!-- NOTIFICATION BELL -->
+            <div class="notification-wrapper">
+
+                <button type="button"
+                        class="notification-bell"
+                        id="notificationBell"
+                        aria-label="Notifications"
+                        aria-expanded="false"
+                        aria-controls="notificationDropdown">
+
+                    🔔
+
+                    {% if employee_notification_count > 0 %}
+                        <span class="notification-count"
+                              id="notificationCount">
+                            {{ employee_notification_count }}
+                        </span>
+                    {% endif %}
+
+                </button>
+
+                <!-- NOTIFICATION DROPDOWN -->
+                <div class="notification-dropdown"
+                     id="notificationDropdown">
+
+                    <div class="notification-dropdown-header">
+                        <h3>My Notifications</h3>
+                        <p>Cleaning assignments and issue updates</p>
+                    </div>
+
+                    <div class="notification-list">
+
+                        {% for notification in employee_notifications %}
+
+                            <a class="bell-notification-item"
+
+                               {% if notification.notification_type == 'Cleaning' %}
+                                   href="{% url 'my_cleaning_tasks' %}"
+                               {% else %}
+                                   href="{% url 'issue_history' %}"
+                               {% endif %}>
+
+                                <span class="bell-notification-icon
+                                    {% if notification.notification_type == 'Cleaning' %}
+                                        bell-cleaning-icon
+                                    {% else %}
+                                        bell-issue-icon
+                                    {% endif %}">
+
+                                    {% if notification.notification_type == 'Cleaning' %}
+                                        ✓
+                                    {% else %}
+                                        !
+                                    {% endif %}
+
+                                </span>
+
+                                <span class="bell-notification-content">
+
+                                    <strong>{{ notification.title }}</strong>
+
+                                    <small>{{ notification.message }}</small>
+
+                                    <small>
+                                        {{ notification.created_at|date:"d M Y, h:i A" }}
+                                    </small>
+
+                                    {% if not notification.is_read %}
+                                        <small class="notification-new"
+                                               style="color:#dc2626;font-weight:bold;">
+                                            NEW
+                                        </small>
+                                    {% else %}
+                                        <small class="read-label">
+                                            Read
+                                        </small>
+                                    {% endif %}
+
+                                </span>
+
+                            </a>
+
+                        {% empty %}
+
+                            <div class="notification-no-data">
+                                No notifications available.
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <a href="{% url 'issue_history' %}"
+                       class="notification-dropdown-footer">
+                        View Issue History
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="profile">
+                Welcome, {{ request.user.username }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MESSAGES -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="success-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+
+    <!-- WELCOME SECTION -->
+    <div class="welcome-section">
+
+        <h2>Welcome Back!</h2>
+
+        <p>
+            Manage your accommodation and access guest house facilities.
+        </p>
+
+    </div>
+
+
+    <!-- DASHBOARD NOTIFICATIONS -->
+    <div class="dashboard-notifications">
+
+        <div class="notification-heading">
+
+            <div>
+                <h3>My Notifications</h3>
+                <p>Cleaning assignments and updates on your reported issues.</p>
+            </div>
+
+            <span class="notification-live">LATEST</span>
+
+        </div>
+
+        <div class="notification-panel">
+
+            <h4>All Notifications</h4>
+
+            {% for notification in employee_notifications %}
+
+                <a class="notification-item"
+
+                   {% if notification.notification_type == 'Cleaning' %}
+                       href="{% url 'my_cleaning_tasks' %}"
+                   {% else %}
+                       href="{% url 'issue_history' %}"
+                   {% endif %}>
+
+                    <span class="notification-icon
+                        {% if notification.notification_type == 'Cleaning' %}
+                            cleaning-icon
+                        {% else %}
+                            issue-icon
+                        {% endif %}">
+
+                        {% if notification.notification_type == 'Cleaning' %}
+                            ✓
+                        {% else %}
+                            !
+                        {% endif %}
+
+                    </span>
+
+                    <span class="notification-copy">
+
+                        <strong>{{ notification.title }}</strong>
+
+                        <small>{{ notification.message }}</small>
+
+                        <small>
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                        {% if notification.is_read %}
+                            <small class="read-label">Read</small>
+                        {% else %}
+                            <small class="notification-new"
+                                   style="color:#dc2626;font-weight:bold;">
+                                NEW
+                            </small>
+                        {% endif %}
+
+                    </span>
+
+                </a>
+
+            {% empty %}
+
+                <p class="notification-empty">
+                    No notifications available.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- BED AVAILABILITY -->
+    <h3>Bed Availability</h3>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <h4>Total Beds</h4>
+            <h2>{{ total_beds }}</h2>
+        </div>
+
+        <div class="stat-card available">
+            <h4>Available Beds</h4>
+            <h2>{{ available_beds }}</h2>
+        </div>
+
+        <div class="stat-card occupied">
+            <h4>Occupied Beds</h4>
+            <h2>{{ occupied_beds }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- BED STATUS -->
+    <div class="section">
+
+        <h3>Bed Status</h3>
+
+        <div class="bed-container">
+
+            {% for bed in beds %}
+
+                <div class="bed-card
+                    {% if bed.status == 'Available' %}
+                        bed-available
+                    {% else %}
+                        bed-occupied
+                    {% endif %}
+                ">
+
+                    <h4>Bed {{ bed.bed_number }}</h4>
+
+                    <p>Room {{ bed.room_number }}</p>
+
+                    <span>{{ bed.status }}</span>
+
+                    {% if bed.status == 'Occupied' %}
+                        <p class="occupant">Occupied</p>
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p>No beds have been added yet.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- GUEST HOUSE INFORMATION -->
+    <div class="section">
+
+        <h3>Guest House Information</h3>
+
+        <div class="bed-container">
+
+            {% for guest_house in guest_houses %}
+
+                <div class="info-card">
+
+                    <h2>{{ guest_house.name }}</h2>
+
+                    <p>{{ guest_house.address }}</p>
+
+                    <p>
+                        {{ guest_house.city }},
+                        {{ guest_house.state }} -
+                        {{ guest_house.pincode }}
+                    </p>
+
+                    {% if guest_house.description %}
+                        <p>{{ guest_house.description }}</p>
+                    {% endif %}
+
+                    {% if guest_house.location_url %}
+
+                        <a href="{{ guest_house.location_url }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="map-button">
+                            View Guest House Location
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            {% empty %}
+
+                <p>Guest house details are not available.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- WASHING MACHINE MANAGEMENT -->
+    <div class="section">
+
+        <h3>Washing Machine Status</h3>
+
+        <div class="bed-container">
+
+            {% for machine in machines %}
+
+                <div class="machine-card">
+
+                    <h4>{{ machine.machine_name }}</h4>
+
+                    <p>
+                        Machine No: {{ machine.machine_number }}
+                    </p>
+
+                    <span class="
+                        {% if machine.status == 'Available' %}
+                            status-available
+                        {% elif machine.status == 'In Use' %}
+                            status-occupied
+                        {% else %}
+                            status-maintenance
+                        {% endif %}
+                    ">
+                        {{ machine.status }}
+                    </span>
+
+                    {% if machine.current_user %}
+
+                        <p>
+                            Current user:
+                            {{ machine.current_user.username }}
+                        </p>
+
+                    {% endif %}
+
+                    {% if machine.usage_start_time %}
+
+                        <p>
+                            Started:
+                            {{ machine.usage_start_time|date:"d M Y, h:i A" }}
+                        </p>
+
+                    {% endif %}
+
+                    <div class="machine-actions">
+
+                        {% if machine.status == 'Available' %}
+
+                            <form method="POST"
+                                  action="{% url 'start_machine' machine.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="start-btn">
+                                    Start Machine
+                                </button>
+
+                            </form>
+
+                        {% elif machine.status == 'In Use' and machine.current_user_id == request.user.id %}
+
+                            <form method="POST"
+                                  action="{% url 'stop_machine' machine.id %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit" class="stop-btn">
+                                    Finish Washing
+                                </button>
+
+                            </form>
+
+                        {% elif machine.status == 'In Use' %}
+
+                            <button type="button"
+                                    class="disabled-btn"
+                                    disabled>
+                                Currently In Use
+                            </button>
+
+                        {% else %}
+
+                            <button type="button"
+                                    class="disabled-btn"
+                                    disabled>
+                                Under Maintenance
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>No washing machines registered.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT ISSUES -->
+    <div class="section">
+
+        <h3>My Recent Issues</h3>
+
+        <a href="{% url 'issue_history' %}">
+            View All Issues
+        </a>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Issue ID</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for issue in issues %}
+
+                        <tr>
+
+                            <td>ISSUE-{{ issue.id }}</td>
+
+                            <td>{{ issue.title }}</td>
+
+                            <td>{{ issue.category }}</td>
+
+                            <td>
+                                {{ issue.reported_at|date:"d-m-Y" }}
+                            </td>
+
+                            <td>{{ issue.status }}</td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="5">
+                                No complaints submitted yet.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- NOTIFICATION DROPDOWN AND MARK-AS-READ SCRIPT -->
+
+<script>
+
+    const notificationBell = document.getElementById("notificationBell");
+
+    const notificationDropdown = document.getElementById("notificationDropdown");
+
+    const notificationCount = document.getElementById("notificationCount");
+
+
+    // Get CSRF token from Django cookie
+
+    function getCSRFToken() {
+
+        const cookieValue = document.cookie
+            .split("; ")
+            .find(row => row.startsWith("csrftoken="));
+
+        return cookieValue
+            ? decodeURIComponent(cookieValue.split("=")[1])
+            : "";
+
+    }
+
+
+    // Mark notifications as read
+
+    async function markNotificationsAsRead() {
+
+        const newLabels = document.querySelectorAll(".notification-new");
+
+        if (newLabels.length === 0) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(
+                "{% url 'mark_employee_notifications_read' %}",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "X-CSRFToken": getCSRFToken(),
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+
+                    credentials: "same-origin"
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Unable to update notifications.");
+            }
+
+            const data = await response.json();
+
+            if (data.success) {
+
+                // Remove red notification badge
+
+                if (notificationCount) {
+                    notificationCount.remove();
+                }
+
+                // Change NEW labels to READ
+
+                newLabels.forEach(label => {
+
+                    label.textContent = "Read";
+
+                    label.classList.remove("notification-new");
+
+                    label.classList.add("read-label");
+
+                    label.style.color = "#64748b";
+
+                });
+
+            }
+
+        } catch (error) {
+
+            console.error("Notification error:", error);
+
+        }
+
+    }
+
+
+    // Bell click event
+
+    notificationBell.addEventListener("click", function (event) {
+
+        event.stopPropagation();
+
+        notificationDropdown.classList.toggle("show");
+
+        const isOpen = notificationDropdown.classList.contains("show");
+
+        notificationBell.setAttribute("aria-expanded", isOpen);
+
+        // Mark notifications read only when opening the dropdown
+
+        if (isOpen) {
+            markNotificationsAsRead();
+        }
+
+    });
+
+
+    // Close dropdown when clicking outside
+
+    document.addEventListener("click", function (event) {
+
+        if (
+            !notificationDropdown.contains(event.target) &&
+            !notificationBell.contains(event.target)
+        ) {
+
+            notificationDropdown.classList.remove("show");
+
+            notificationBell.setAttribute("aria-expanded", "false");
+
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
